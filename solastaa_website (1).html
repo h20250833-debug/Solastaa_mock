@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Solastaa Salon — Evolve Urself</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ── TOKENS ─────────────────────────────────── */
+  :root {
+    --black: #111110;
+    --white: #faf9f6;
+    --cream: #f3efe8;
+    --accent: #c8e000;
+    --blush: #f0e0d6;
+    --mid: #6b6860;
+    --border: rgba(17,17,16,0.12);
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'DM Sans', sans-serif;
+    --ease: cubic-bezier(0.16,1,0.3,1);
+  }
+
+  /* ── RESET ──────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body { background: var(--white); color: var(--black); font-family: var(--sans); font-weight: 300; line-height: 1.65; overflow-x: hidden; }
+  img { display: block; width: 100%; object-fit: cover; }
+  a { color: inherit; text-decoration: none; }
+  button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+  /* ── SCROLLBAR ──────────────────────────────── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--cream); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  /* ── NAV ────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw; height: 72px;
+    background: rgba(250,249,246,0.92); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow .3s;
+  }
+  nav.scrolled { box-shadow: 0 4px 32px rgba(0,0,0,0.06); }
+  .nav-logo { display: flex; flex-direction: column; line-height: 1; }
+  .nav-logo .wordmark { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; letter-spacing: .04em; }
+  .nav-logo .tagline { font-size: .58rem; letter-spacing: .25em; text-transform: uppercase; color: var(--mid); margin-top: 2px; }
+  .nav-links { display: flex; align-items: center; gap: 2.5rem; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
+  .nav-links a { color: var(--mid); transition: color .2s; position: relative; }
+  .nav-links a::after { content:''; position: absolute; bottom:-3px; left:0; width:0; height:1px; background:var(--accent); transition: width .3s var(--ease); }
+  .nav-links a:hover { color: var(--black); }
+  .nav-links a:hover::after { width:100%; }
+  .nav-links a.active { color: var(--black); }
+  .nav-links a.active::after { width:100%; }
+  .nav-cta {
+    background: var(--black); color: var(--white);
+    padding: .55rem 1.4rem; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+    transition: background .2s, transform .15s;
+  }
+  .nav-cta:hover { background: #2a2a28; transform: translateY(-1px); }
+
+  /* ── SECTIONS ───────────────────────────────── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── HERO ───────────────────────────────────── */
+  .hero {
+    margin-top: 72px; min-height: calc(100vh - 72px);
+    display: grid; grid-template-columns: 1fr 1fr;
+    position: relative; overflow: hidden;
+  }
+  .hero-copy {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8vh 5vw 8vh 7vw; gap: 2rem; position: relative; z-index: 2;
+  }
+  .hero-eyebrow { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--mid); }
+  .hero-h1 { font-family: var(--serif); font-size: clamp(3rem,5vw,5.5rem); font-weight: 300; line-height: 1.05; }
+  .hero-h1 em { font-style: italic; color: var(--mid); }
+  .hero-sub { font-size: .95rem; color: var(--mid); max-width: 38ch; line-height: 1.8; }
+  .hero-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--accent); color: var(--black);
+    padding: .75rem 2rem; font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; font-weight: 500;
+    transition: transform .2s var(--ease), box-shadow .2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,224,0,.35); }
+  .btn-ghost {
+    border: 1px solid var(--border); padding: .75rem 2rem;
+    font-size: .8rem; letter-spacing: .15em; text-transform: uppercase;
+    transition: border-color .2s, background .2s;
+  }
+  .btn-ghost:hover { border-color: var(--black); background: rgba(17,17,16,.04); }
+  .hero-stats { display: flex; gap: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .stat-num { font-family: var(--serif); font-size: 2.2rem; font-weight: 300; line-height: 1; }
+  .stat-lbl { font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; color: var(--mid); margin-top: .3rem; }
+  .hero-image { position: relative; overflow: hidden; }
+  .hero-image img { height: 100%; object-fit: cover; object-position: center top; }
+  .hero-image::after {
+    content:''; position: absolute; inset:0;
+    background: linear-gradient(135deg, rgba(200,224,0,.08) 0%, transparent 60%);
+  }
+  .hero-badge {
+    position: absolute; bottom: 2.5rem; left: -1rem;
+    background: var(--black); color: var(--white);
+    padding: 1.2rem 1.5rem; z-index: 3;
+    font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; line-height: 1.6;
+  }
+  .hero-badge span { font-family: var(--serif); font-size: 1.6rem; font-weight: 300; display: block; margin-bottom: .3rem; }
+
+  /* ── MARQUEE ────────────────────────────────── */
+  .marquee-strip {
+    background: var(--accent); padding: .7rem 0; overflow: hidden;
+    border-top: 1px solid rgba(0,0,0,.08); border-bottom: 1px solid rgba(0,0,0,.08);
+  }
+  .marquee-inner { display: flex; gap: 4rem; white-space: nowrap; animation: marquee 22s linear infinite; }
+  .marquee-inner span { font-size: .72rem; letter-spacing: .25em; text-transform: uppercase; font-weight: 500; flex-shrink: 0; }
+  .marquee-inner span.dot { color: rgba(0,0,0,.35); }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* ── SECTION FRAME ──────────────────────────── */
+  .section { padding: 7rem 7vw; }
+  .section-sm { padding: 4rem 7vw; }
+  .section-dark { background: var(--black); color: var(--white); }
+  .section-cream { background: var(--cream); }
+  .section-blush { background: var(--blush); }
+
+  .section-label { font-size: .68rem; letter-spacing: .35em; text-transform: uppercase; color: var(--mid); margin-bottom: 1.2rem; display: flex; align-items: center; gap: .8rem; }
+  .section-label::before { content:''; display:block; width:30px; height:1px; background: var(--accent); }
+  .section-h2 { font-family: var(--serif); font-size: clamp(2.2rem,4vw,3.8rem); font-weight: 300; line-height: 1.1; }
+  .section-h2 em { font-style: italic; }
+  .section-intro { font-size: .95rem; color: var(--mid); max-width: 55ch; line-height: 1.85; margin-top: 1rem; }
+
+  /* ── SERVICES GRID ──────────────────────────── */
+  .services-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; flex-wrap: wrap; gap: 2rem; }
+  .services-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; }
+  .service-card {
+    background: #1a1814; position: relative; overflow: hidden;
+    aspect-ratio: 4/5; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 2rem; cursor: pointer;
+    transition: transform .4s var(--ease);
+  }
+  .service-card:hover { transform: scale(.985); }
+  .service-card .bg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .7s var(--ease), filter .5s;
+    filter: brightness(.72) saturate(.9);
+  }
+  .service-card:hover .bg { transform: scale(1.06); filter: brightness(.55) saturate(1.1); }
+  /* gradient overlay so text always readable */
+  .service-card::after {
+    content:''; position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,8,.88) 0%, rgba(10,10,8,.3) 55%, transparent 100%);
+    z-index: 1; pointer-events: none;
+  }
+  .service-card-icon {
+    position: absolute; top: 1.8rem; right: 1.8rem;
+    width: 44px; height: 44px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 1.1rem; z-index: 3;
+    opacity: 0; transition: opacity .3s var(--ease), transform .3s var(--ease);
+    transform: translateY(6px);
+  }
+  .service-card:hover .service-card-icon { opacity: 1; transform: translateY(0); }
+  .service-card-body { position: relative; z-index: 2; }
+  .service-card-body h3 { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; margin-bottom: .4rem; color: #fff; }
+  .service-card-body p { font-size: .8rem; color: rgba(255,255,255,.65); line-height: 1.65; }
+  .service-card-link { display: inline-flex; align-items: center; gap: .5rem; margin-top: .8rem; font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,.4); padding-bottom: 2px; color: rgba(255,255,255,.75); }
+
+  /* ── STORY SPLIT ────────────────────────────── */
+  .story-split { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+  .story-img-wrap { position: relative; }
+  .story-img-wrap img { aspect-ratio: 3/4; object-fit: cover; }
+  .story-img-accent {
+    position: absolute; bottom: -2rem; right: -2rem;
+    width: 55%; aspect-ratio: 1; background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 4rem; font-weight: 300; line-height: 1;
+    z-index: -1;
+  }
+  .story-copy { display: flex; flex-direction: column; gap: 1.5rem; }
+  .story-copy p { font-size: .95rem; color: var(--mid); line-height: 1.9; }
+  .highlight-quote {
+    font-family: var(--serif); font-size: 1.55rem; font-weight: 300; font-style: italic;
+    line-height: 1.45; color: var(--black); border-left: 3px solid var(--accent); padding-left: 1.5rem;
+  }
+
+  /* ── PARTNERS ───────────────────────────────── */
+  .partners-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2rem; margin-top: 3rem; }
+  .partner-chip {
+    padding: .7rem 1.8rem; border: 1px solid var(--border);
+    font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 500;
+    transition: background .2s, border-color .2s;
+  }
+  .partner-chip:hover { background: var(--accent); border-color: var(--accent); }
+
+  /* ── TESTIMONIALS ───────────────────────────── */
+  .testimonials-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; margin-top: 3rem; }
+  .testimonial-card { background: rgba(255,255,255,.06); padding: 2rem; border: 1px solid rgba(255,255,255,.1); }
+  .t-stars { color: var(--accent); font-size: .9rem; letter-spacing: .1em; margin-bottom: 1rem; }
+  .t-text { font-family: var(--serif); font-size: 1.05rem; font-style: italic; line-height: 1.7; color: rgba(255,255,255,.75); }
+  .t-author { margin-top: 1.2rem; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.4); }
+
+  /* ── FRANCHISE HERO ─────────────────────────── */
+  .franchise-hero {
+    margin-top: 72px;
+    background: var(--black); color: var(--white);
+    display: grid; grid-template-columns: 1fr 1fr; min-height: 520px;
+    position: relative; overflow: hidden;
+  }
+  .franchise-hero-copy { padding: 8vh 5vw 8vh 7vw; display: flex; flex-direction: column; justify-content: center; gap: 1.8rem; }
+  .franchise-hero-copy .hero-h1 { color: var(--white); }
+  .franchise-hero-copy .hero-sub { color: rgba(255,255,255,.55); }
+  .franchise-hero-visual {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #1e1e1c 0%, #2a2a26 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 100%; height: 100%; }
+  .fh-cell { background: rgba(255,255,255,.03); display: flex; align-items: center; justify-content: center; }
+  .fh-cell span { font-family: var(--serif); font-size: 3.5rem; font-weight: 300; color: rgba(255,255,255,.08); }
+
+  /* ── BENEFITS GRID ──────────────────────────── */
+  .benefits-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; margin-top: 4rem; }
+  .benefit-card {
+    padding: 2.5rem 2rem; border: 1px solid var(--border);
+    transition: background .3s, border-color .3s, transform .3s var(--ease);
+    cursor: default;
+  }
+  .benefit-card:hover { background: var(--black); color: var(--white); border-color: var(--black); transform: translateY(-4px); }
+  .benefit-card:hover .benefit-icon { background: var(--accent); }
+  .benefit-icon {
+    width: 40px; height: 40px; background: var(--cream);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; margin-bottom: 1.4rem;
+    transition: background .3s;
+  }
+  .benefit-card h4 { font-family: var(--serif); font-size: 1.15rem; margin-bottom: .6rem; }
+  .benefit-card p { font-size: .8rem; line-height: 1.7; color: var(--mid); }
+  .benefit-card:hover p { color: rgba(255,255,255,.55); }
+
+  /* ── PROCESS ────────────────────────────────── */
+  .process-steps { display: grid; grid-template-columns: repeat(5,1fr); gap: 0; margin-top: 3.5rem; position: relative; }
+  .process-steps::before { content:''; position: absolute; top: 28px; left: 10%; right: 10%; height: 1px; background: var(--border); z-index: 0; }
+  .step { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 1rem; position: relative; z-index: 1; }
+  .step-num {
+    width: 56px; height: 56px; border-radius: 50%; background: var(--white); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 1.3rem; font-weight: 300;
+    margin-bottom: 1.2rem; transition: background .3s, border-color .3s;
+  }
+  .step:hover .step-num { background: var(--accent); border-color: var(--accent); }
+  .step h5 { font-family: var(--serif); font-size: .95rem; margin-bottom: .4rem; }
+  .step p { font-size: .75rem; color: var(--mid); line-height: 1.6; }
+
+  /* ── ENQUIRY FORM ───────────────────────────── */
+  .enquiry-split { display: grid; grid-template-columns: 1fr 1.2fr; gap: 5rem; align-items: start; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .form-group { display: flex; flex-direction: column; gap: .5rem; }
+  .form-group.full { grid-column: 1/-1; }
+  .form-group label { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--mid); }
+  .form-group input, .form-group select, .form-group textarea {
+    background: transparent; border: 1px solid var(--border);
+    padding: .8rem 1rem; font-size: .9rem; font-family: var(--sans);
+    color: var(--black); outline: none;
+    transition: border-color .2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--black); }
+  .form-group textarea { resize: vertical; min-height: 100px; }
+  .form-submit {
+    margin-top: 1.5rem; width: 100%;
+    background: var(--black); color: var(--white);
+    padding: 1rem 2rem; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 500;
+    transition: background .2s, transform .15s;
+  }
+  .form-submit:hover { background: #2a2a28; transform: translateY(-1px); }
+  .enquiry-info { padding-top: 1rem; }
+  .enquiry-info p { font-size: .95rem; color: var(--mid); line-height: 1.85; }
+  .contact-detail { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+  .contact-detail .icon { font-size: 1.1rem; }
+  .contact-detail span { font-size: .9rem; color: var(--mid); }
+  .contact-detail a { color: var(--black); border-bottom: 1px solid var(--border); }
+
+  /* ── FAQ ────────────────────────────────────── */
+  .faq-list { margin-top: 3rem; max-width: 800px; }
+  .faq-item { border-bottom: 1px solid var(--border); }
+  .faq-q {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.4rem 0; cursor: pointer; gap: 2rem;
+    font-family: var(--serif); font-size: 1.1rem;
+  }
+  .faq-toggle {
+    width: 28px; height: 28px; flex-shrink: 0;
+    border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; transition: background .2s, transform .3s;
+  }
+  .faq-item.open .faq-toggle { background: var(--accent); transform: rotate(45deg); }
+  .faq-a { display: none; padding-bottom: 1.4rem; font-size: .88rem; color: var(--mid); line-height: 1.85; max-width: 70ch; }
+  .faq-item.open .faq-a { display: block; }
+
+  /* ── FOOTER ─────────────────────────────────── */
+  footer { background: var(--black); color: rgba(255,255,255,.55); padding: 5rem 7vw 2.5rem; }
+  .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; padding-bottom: 4rem; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .footer-brand .wordmark { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--white); letter-spacing: .04em; margin-bottom: .5rem; }
+  .footer-brand .tagline { font-size: .6rem; letter-spacing: .3em; text-transform: uppercase; margin-bottom: 1.2rem; }
+  .footer-brand p { font-size: .82rem; line-height: 1.8; max-width: 30ch; }
+  .footer-col h6 { font-size: .68rem; letter-spacing: .28em; text-transform: uppercase; color: var(--white); margin-bottom: 1.2rem; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+  .footer-col li { font-size: .82rem; transition: color .2s; cursor: pointer; }
+  .footer-col li:hover { color: var(--white); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 2rem; flex-wrap: wrap; gap: 1rem; }
+  .footer-bottom p { font-size: .72rem; }
+  .footer-social { display: flex; gap: 1rem; }
+  .social-dot {
+    width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.15);
+    display: flex; align-items: center; justify-content: center; font-size: .75rem;
+    transition: background .2s, border-color .2s;
+  }
+  .social-dot:hover { background: var(--accent); border-color: var(--accent); color: var(--black); }
+
+  /* ── REVEAL ANIMATION ───────────────────────── */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ── RESPONSIVE ─────────────────────────────── */
+  @media (max-width: 960px) {
+    .hero, .story-split, .franchise-hero, .enquiry-split { grid-template-columns: 1fr; }
+    .hero-image { display: none; }
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    .benefits-grid { grid-template-columns: 1fr 1fr; }
+    .process-steps { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .process-steps::before { display: none; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 600px) {
+    .services-grid { grid-template-columns: 1fr; }
+    .benefits-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; }
+    .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+  }
+
+  /* ── ACTIVE NAV STATE ───────────────────────── */
+  .nav-underline { display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- ░░ NAV ░░ -->
+<nav id="mainNav">
+  <div class="nav-logo">
+    <span class="wordmark">Solastaa Salon<sup style="font-size:.5em;vertical-align:super;">™</sup></span>
+    <span class="tagline">— Evolve Urself —</span>
+  </div>
+  <div class="nav-links">
+    <a href="#" onclick="showPage('home',this)" class="active">Home</a>
+    <a href="#" onclick="showPage('home',this); scrollToSection('services')">Services</a>
+    <a href="#" onclick="showPage('home',this); scrollToSection('story')">Our Story</a>
+    <a href="#" onclick="showPage('franchise',this)">Franchise</a>
+  </div>
+  <button class="nav-cta" onclick="showPage('home',this); scrollToSection('services')">Book Now</button>
+</nav>
+
+<!-- ░░░░░░░░░░░░░░░ HOME PAGE ░░░░░░░░░░░░░░░ -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="hero-eyebrow reveal">Est. 2021 · Kalyan, Maharashtra</p>
+      <h1 class="hero-h1 reveal" style="transition-delay:.1s">Where Beauty Meets <em>Inner Harmony</em></h1>
+      <p class="hero-sub reveal" style="transition-delay:.2s">Step into Solastaa — a sanctuary where world-class stylists, premium products, and genuine care come together to help you evolve.</p>
+      <div class="hero-actions reveal" style="transition-delay:.3s">
+        <button class="btn-primary" onclick="scrollToSection('services')">Explore Services</button>
+        <button class="btn-ghost" onclick="showPage('franchise',null)">Franchise With Us</button>
+      </div>
+      <div class="hero-stats reveal" style="transition-delay:.4s">
+        <div><div class="stat-num" data-count="50">50+</div><div class="stat-lbl">Expert Stylists</div></div>
+        <div><div class="stat-num" data-count="8000">8K+</div><div class="stat-lbl">Happy Clients</div></div>
+        <div><div class="stat-num" data-count="3">3</div><div class="stat-lbl">Locations</div></div>
+      </div>
+    </div>
+    <div class="hero-image">
+      <img src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=900&h=1000&fit=crop&auto=format&q=82" alt="Solastaa Salon hair styling" />
+      <div class="hero-badge"><span>★ 4.9</span>Rated on Google</div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-strip">
+    <div class="marquee-inner">
+      <span>Hair Services</span><span class="dot">✦</span>
+      <span>Skin Treatments</span><span class="dot">✦</span>
+      <span>Manicure & Pedicure</span><span class="dot">✦</span>
+      <span>Facials</span><span class="dot">✦</span>
+      <span>Waxing</span><span class="dot">✦</span>
+      <span>Bridal Makeup</span><span class="dot">✦</span>
+      <span>Hair Coloring</span><span class="dot">✦</span>
+      <span>Keratin Treatment</span><span class="dot">✦</span>
+      <!-- duplicate for infinite -->
+      <span>Hair Services</span><span class="dot">✦</span>
+      <span>Skin Treatments</span><span class="dot">✦</span>
+      <span>Manicure & Pedicure</span><span class="dot">✦</span>
+      <span>Facials</span><span class="dot">✦</span>
+      <span>Waxing</span><span class="dot">✦</span>
+      <span>Bridal Makeup</span><span class="dot">✦</span>
+      <span>Hair Coloring</span><span class="dot">✦</span>
+      <span>Keratin Treatment</span><span class="dot">✦</span>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <section class="section" id="services">
+    <div class="services-header">
+      <div>
+        <p class="section-label reveal">What We Do</p>
+        <h2 class="section-h2 reveal" style="transition-delay:.1s">We Bring Out<br><em>Your Inner Style</em></h2>
+      </div>
+      <p class="section-intro reveal" style="transition-delay:.2s">From precision cuts to luminous skin treatments — every service at Solastaa is crafted around you, using only the finest professional products.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <img class="bg" src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&h=750&fit=crop&auto=format&q=80" alt="Hair styling" />
+        <div class="service-card-icon">✂</div>
+        <div class="service-card-body">
+          <h3>Hair Services</h3>
+          <p>Precision cuts, stunning colour, Keratin & Olaplex treatments curated for every hair type.</p>
+          <span class="service-card-link">Book Now →</span>
+        </div>
+      </div>
+      <div class="service-card reveal" style="transition-delay:.1s">
+        <img class="bg" src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=600&h=750&fit=crop&auto=format&q=80" alt="Skin treatment" />
+        <div class="service-card-icon">✦</div>
+        <div class="service-card-body">
+          <h3>Skin Services</h3>
+          <p>Radiance-boosting facials, advanced peels and skin care using Thalgo & premium-grade actives.</p>
+          <span class="service-card-link">Book Now →</span>
+        </div>
+      </div>
+      <div class="service-card reveal" style="transition-delay:.2s">
+        <img class="bg" src="https://images.unsplash.com/photo-1604654894610-df63bc536371?w=600&h=750&fit=crop&auto=format&q=80" alt="Manicure and pedicure" />
+        <div class="service-card-icon">💅</div>
+        <div class="service-card-body">
+          <h3>Manicure & Pedicure</h3>
+          <p>Revitalising hand and foot rituals — from classic polish to gel and spa pedicures.</p>
+          <span class="service-card-link">Book Now →</span>
+        </div>
+      </div>
+      <div class="service-card reveal" style="transition-delay:.05s">
+        <img class="bg" src="https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=600&h=750&fit=crop&auto=format&q=80" alt="Facial treatment" />
+        <div class="service-card-icon">🌿</div>
+        <div class="service-card-body">
+          <h3>Facials</h3>
+          <p>Personalised facials by expert estheticians using premium cleansing and rejuvenation products.</p>
+          <span class="service-card-link">Book Now →</span>
+        </div>
+      </div>
+      <div class="service-card reveal" style="transition-delay:.15s">
+        <img class="bg" src="https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=600&h=750&fit=crop&auto=format&q=80" alt="Waxing treatment" />
+        <div class="service-card-icon">◎</div>
+        <div class="service-card-body">
+          <h3>Waxing</h3>
+          <p>Gentle yet effective techniques for silky-smooth skin — body, face, brows and more.</p>
+          <span class="service-card-link">Book Now →</span>
+        </div>
+      </div>
+      <div class="service-card reveal" style="transition-delay:.25s">
+        <img class="bg" src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=600&h=750&fit=crop&auto=format&q=80" alt="Professional makeup" />
+        <div class="service-card-icon">✧</div>
+        <div class="service-card-body">
+          <h3>Makeup</h3>
+          <p>Flawless looks for every occasion — from everyday glam to destination bridal artistry.</p>
+          <span class="service-card-link">Book Now →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="section section-cream" id="story">
+    <div class="story-split">
+      <div class="story-img-wrap reveal">
+        <img src="https://images.unsplash.com/photo-1633681926035-ec1ac984418a?w=700&h=920&fit=crop&auto=format&q=82" alt="Solastaa Salon ambience" />
+        <div class="story-img-accent" style="color:rgba(0,0,0,.15)">✦</div>
+      </div>
+      <div class="story-copy">
+        <p class="section-label reveal">Our Story</p>
+        <h2 class="section-h2 reveal" style="transition-delay:.1s">Born in Kalyan,<br><em>Built for Everyone</em></h2>
+        <blockquote class="highlight-quote reveal" style="transition-delay:.2s">"Beauty is not just skin-deep — it is a reflection of inner harmony and well-being."</blockquote>
+        <p class="reveal" style="transition-delay:.3s; color:var(--mid); font-size:.95rem; line-height:1.9">Inaugurated in 2021 in the vibrant locale of Kalyan, Maharashtra, Solastaa was founded with a single, resolute ambition: to transform the conventional salon encounter. We set out to build a space where every patron and staff member feels genuinely embraced and cherished.</p>
+        <p class="reveal" style="transition-delay:.35s; color:var(--mid); font-size:.95rem; line-height:1.9">Today, with three thriving locations and thousands of satisfied clients, Solastaa continues to redefine standards — weaving personalized service, premium craftsmanship, and inclusive excellence into every visit.</p>
+        <button class="btn-primary reveal" style="transition-delay:.4s; width:fit-content" onclick="showPage('franchise',null)">Become a Partner</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section section-dark">
+    <p class="section-label" style="color:rgba(255,255,255,.4)">Client Love</p>
+    <h2 class="section-h2" style="color:var(--white)">What Our Clients <em>Are Saying</em></h2>
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">"The keratin treatment completely transformed my hair. The team at Solastaa genuinely listens — I felt cared for, not just serviced."</p>
+        <p class="t-author">Priya M. — Kalyan</p>
+      </div>
+      <div class="testimonial-card reveal" style="transition-delay:.1s">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">"Booked a bridal package and everything was flawless. The makeup artist understood exactly the look I had envisioned. Highly recommend!"</p>
+        <p class="t-author">Sneha D. — Mumbai</p>
+      </div>
+      <div class="testimonial-card reveal" style="transition-delay:.2s">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">"Walking in as a first-timer I was made to feel like a regular. The Thalgo facial left my skin glowing for weeks. I'm a convert."</p>
+        <p class="t-author">Arjun K. — Thane</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTNERS -->
+  <section class="section-sm section">
+    <p class="section-label reveal">Our Product Partners</p>
+    <p class="section-intro reveal" style="transition-delay:.1s; margin-bottom:0">We partner exclusively with world-leading professional brands to ensure every treatment delivers exceptional, lasting results.</p>
+    <div class="partners-row">
+      <div class="partner-chip reveal">Olaplex</div>
+      <div class="partner-chip reveal" style="transition-delay:.05s">L'Oréal Professionnel</div>
+      <div class="partner-chip reveal" style="transition-delay:.1s">Moroccanoil</div>
+      <div class="partner-chip reveal" style="transition-delay:.15s">Amazon Series</div>
+      <div class="partner-chip reveal" style="transition-delay:.2s">Naturica</div>
+      <div class="partner-chip reveal" style="transition-delay:.25s">Thalgo</div>
+    </div>
+  </section>
+
+</div><!-- /home -->
+
+
+<!-- ░░░░░░░░░░░░░░░ FRANCHISE PAGE ░░░░░░░░░░░░░░░ -->
+<div id="page-franchise" class="page">
+
+  <!-- FRANCHISE HERO -->
+  <section class="franchise-hero">
+    <div class="franchise-hero-copy">
+      <p class="hero-eyebrow reveal" style="color:rgba(255,255,255,.4)">Partner With Solastaa</p>
+      <h1 class="hero-h1 reveal" style="transition-delay:.1s">Build a Business<br><em>You're Proud Of</em></h1>
+      <p class="hero-sub reveal" style="transition-delay:.2s">Join the Solastaa family — a franchise model built on genuine support, proven systems, and a brand that clients trust. You focus on people; we handle the rest.</p>
+      <div class="hero-actions reveal" style="transition-delay:.3s">
+        <button class="btn-primary" onclick="scrollToSection('enquiry')">Send Enquiry</button>
+        <button class="btn-ghost" style="border-color:rgba(255,255,255,.2);color:var(--white)" onclick="scrollToSection('faq')">View FAQs</button>
+      </div>
+    </div>
+    <div class="franchise-hero-visual">
+      <div class="fh-grid">
+        <div class="fh-cell"><span>✦</span></div>
+        <div class="fh-cell"><span>✂</span></div>
+        <div class="fh-cell"><span>◎</span></div>
+        <div class="fh-cell"><span>★</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT WE OFFER -->
+  <section class="section">
+    <p class="section-label reveal">What We Offer</p>
+    <h2 class="section-h2 reveal" style="transition-delay:.1s">End-to-End Support,<br><em>Every Step of the Way</em></h2>
+    <p class="section-intro reveal" style="transition-delay:.2s">When you join hands with Solastaa Salon you're not just becoming a franchisee — you're joining a family committed to your success.</p>
+    <div class="benefits-grid">
+      <div class="benefit-card reveal">
+        <div class="benefit-icon">📍</div>
+        <h4>Site Selection & Lease</h4>
+        <p>We identify prime locations and negotiate favourable lease agreements so you start strong from day one.</p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:.08s">
+        <div class="benefit-icon">🏛</div>
+        <h4>Salon Design & Setup</h4>
+        <p>Comprehensive support to craft an interior that reflects the Solastaa aesthetic — sophisticated, welcoming, and brand-true.</p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:.16s">
+        <div class="benefit-icon">💻</div>
+        <h4>IT Configuration</h4>
+        <p>From booking software to digital POS infrastructure, we streamline your entire technology stack.</p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:.24s">
+        <div class="benefit-icon">⚙️</div>
+        <h4>Operations Expertise</h4>
+        <p>Benefit from our proven operational know-how and best-practice playbooks to run efficiently from day one.</p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:.05s">
+        <div class="benefit-icon">🎓</div>
+        <h4>Staff & Owner Training</h4>
+        <p>Comprehensive programs that equip you and your team with the technical skills and service culture to excel.</p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:.13s">
+        <div class="benefit-icon">🤝</div>
+        <h4>Hands-On Setup Support</h4>
+        <p>We are on-ground during your setup phase — guiding decisions, troubleshooting challenges, ensuring a smooth launch.</p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:.21s">
+        <div class="benefit-icon">📣</div>
+        <h4>Media & Marketing</h4>
+        <p>Leverage our brand assets, social templates, and marketing playbook to build local visibility fast.</p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:.29s">
+        <div class="benefit-icon">📦</div>
+        <h4>Product Supply Chain</h4>
+        <p>Access our exclusive sourcing network for Olaplex, L'Oréal, Moroccanoil and other premium product lines at preferred rates.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section section-cream">
+    <p class="section-label reveal">How It Works</p>
+    <h2 class="section-h2 reveal" style="transition-delay:.1s">Your Journey to<br><em>Opening Day</em></h2>
+    <div class="process-steps">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <h5>Initial Enquiry</h5>
+        <p>Drop us an email or fill out the form. We'll respond within 48 hours.</p>
+      </div>
+      <div class="step reveal" style="transition-delay:.1s">
+        <div class="step-num">02</div>
+        <h5>Discovery Call</h5>
+        <p>A one-to-one call to understand your goals, budget and preferred location.</p>
+      </div>
+      <div class="step reveal" style="transition-delay:.2s">
+        <div class="step-num">03</div>
+        <h5>Site & Setup</h5>
+        <p>We help you find and design the perfect space for your Solastaa salon.</p>
+      </div>
+      <div class="step reveal" style="transition-delay:.3s">
+        <div class="step-num">04</div>
+        <h5>Training</h5>
+        <p>Comprehensive induction covering operations, culture, and services.</p>
+      </div>
+      <div class="step reveal" style="transition-delay:.4s">
+        <div class="step-num">05</div>
+        <h5>Grand Opening</h5>
+        <p>Launch day with marketing support and our team by your side.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENQUIRY FORM -->
+  <section class="section" id="enquiry">
+    <div class="enquiry-split">
+      <div class="enquiry-info">
+        <p class="section-label reveal">Get In Touch</p>
+        <h2 class="section-h2 reveal" style="transition-delay:.1s">Become Our <em>Partner</em></h2>
+        <p class="reveal" style="transition-delay:.2s; color:var(--mid); font-size:.95rem; line-height:1.9; margin-top:1rem">Interested in owning a Solastaa Salon franchise? Fill in the form and one of our franchise consultants will get back to you within two business days.</p>
+        <div class="contact-detail reveal" style="transition-delay:.3s"><span class="icon">✉</span><span>Email: <a href="mailto:info@solastaa.com">info@solastaa.com</a></span></div>
+        <div class="contact-detail reveal" style="transition-delay:.35s"><span class="icon">📍</span><span>Kalyan, Maharashtra — India</span></div>
+        <div class="contact-detail reveal" style="transition-delay:.4s"><span class="icon">🌐</span><span><a href="https://solastaa.com">www.solastaa.com</a></span></div>
+      </div>
+      <div>
+        <div class="form-grid reveal">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" placeholder="Priya" />
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" placeholder="Sharma" />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="priya@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" placeholder="+91 98765 43210" />
+          </div>
+          <div class="form-group">
+            <label>City / Location</label>
+            <input type="text" placeholder="Mumbai" />
+          </div>
+          <div class="form-group">
+            <label>Investment Budget</label>
+            <select>
+              <option value="">Select range</option>
+              <option>₹10L – ₹20L</option>
+              <option>₹20L – ₹40L</option>
+              <option>₹40L – ₹60L</option>
+              <option>₹60L+</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Tell Us About Yourself</label>
+            <textarea placeholder="Brief background and why you're interested in a Solastaa franchise…"></textarea>
+          </div>
+        </div>
+        <button class="form-submit reveal" style="transition-delay:.1s">Submit Enquiry →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-cream" id="faq">
+    <p class="section-label reveal">FAQ</p>
+    <h2 class="section-h2 reveal" style="transition-delay:.1s">Frequently Asked <em>Questions</em></h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">What is the minimum investment required to open a Solastaa franchise? <span class="faq-toggle">+</span></div>
+        <p class="faq-a">The investment varies based on location, salon size, and market conditions. Typically, you can expect a starting investment in the range of ₹15–30 lakhs covering fit-out, equipment, and franchise fee. Our consultants will provide a detailed projection during the discovery call.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Do I need prior experience in the beauty industry? <span class="faq-toggle">+</span></div>
+        <p class="faq-a">No prior industry experience is required. Our comprehensive training programme covers everything from daily operations and service delivery to team management and client engagement. Many successful franchise partners come from business and retail backgrounds.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">How long does it take from signing the agreement to opening day? <span class="faq-toggle">+</span></div>
+        <p class="faq-a">The typical timeline is 60–90 days from agreement signing to launch. This covers site finalisation, interior fit-out, IT setup, and the full training programme. Our team is alongside you throughout the entire process.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">What ongoing support does Solastaa provide after opening? <span class="faq-toggle">+</span></div>
+        <p class="faq-a">Post-launch support includes access to refreshed marketing materials, periodic training updates, product supply management, operational check-ins, and a dedicated franchise support contact. You're never alone after opening day.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Is the franchise territory exclusive? <span class="faq-toggle">+</span></div>
+        <p class="faq-a">Yes. We work on a defined territory model to protect your investment. Exclusive territory terms are outlined in the franchise agreement and discussed during your discovery call.</p>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /franchise -->
+
+<!-- FOOTER (shared) -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <p class="wordmark">Solastaa Salon™</p>
+      <p class="tagline">— Evolve Urself —</p>
+      <p>A sanctuary where beauty, craft, and inner harmony come together. Founded 2021, Kalyan, Maharashtra.</p>
+    </div>
+    <div class="footer-col">
+      <h6>Services</h6>
+      <ul>
+        <li>Hair Services</li>
+        <li>Skin Treatments</li>
+        <li>Manicure & Pedicure</li>
+        <li>Facials</li>
+        <li>Waxing</li>
+        <li>Makeup</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h6>Company</h6>
+      <ul>
+        <li onclick="showPage('home',null)">Home</li>
+        <li onclick="showPage('franchise',null)">Franchise</li>
+        <li>Our Story</li>
+        <li>Blog</li>
+        <li>Careers</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h6>Contact</h6>
+      <ul>
+        <li>info@solastaa.com</li>
+        <li>Kalyan, Maharashtra</li>
+        <li>Book Appointment</li>
+        <li>WhatsApp Us</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 Solastaa Salon. All rights reserved.</p>
+    <div class="footer-social">
+      <div class="social-dot" title="Instagram">Ig</div>
+      <div class="social-dot" title="Facebook">Fb</div>
+      <div class="social-dot" title="WhatsApp">Wa</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── PAGE SWITCHING ──────────────────────────
+  function showPage(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    if (el) el.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(triggerReveal, 100);
+    return false;
+  }
+
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  }
+
+  // ── NAV SCROLL ──────────────────────────────
+  window.addEventListener('scroll', () => {
+    document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // ── REVEAL OBSERVER ─────────────────────────
+  const ro = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+
+  function triggerReveal() {
+    document.querySelectorAll('.page.active .reveal').forEach(el => ro.observe(el));
+  }
+  triggerReveal();
+
+  // ── FAQ TOGGLE ──────────────────────────────
+  function toggleFaq(el) {
+    const item = el.closest('.faq-item');
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  }
+</script>
+</body>
+</html>
